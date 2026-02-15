@@ -43,6 +43,7 @@ const GroupPage = () => import('@/components/groups/group');
 const GroupPlansAppPage = () => import('@/components/static/groupPlans');
 const LookingForParty = () => import('@/components/groups/lookingForParty');
 const PartyIndex = () => import('@/components/group-plans/partyIndex');
+const PartyTaskReview = () => import('@/components/group-plans/partyTaskReview');
 
 // Group Plans
 const GroupPlanIndex = () => import('@/components/group-plans/index');
@@ -149,6 +150,12 @@ const router = new VueRouter({
           name: 'partyDetailTaskInformation',
           path: '/party/tasks',
           component: GroupPlanTaskInformation,
+          props: true,
+        },
+        {
+          name: 'partyTaskReview',
+          path: '/party/review',
+          component: PartyTaskReview,
           props: true,
         },
         {

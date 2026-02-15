@@ -41,7 +41,21 @@ export async function fetchCompletedTodos (store) {
 
 export async function clearCompletedTodos (store) {
   await axios.post('/api/v4/tasks/clearCompletedTodos');
-  store.state.tasks.data.todos = store.state.tasks.data.todos.filter(task => !task.completed);
+  store.state.tasks.data.todos = store.state.tasks.data.todos.filter(task => {
+    if (!task.completed) return true;
+
+    const hasChallenge = Boolean(task.challenge && task.challenge.id);
+    const challengeBroken = Boolean(task.challenge && task.challenge.broken);
+    const hasGroup = Boolean(task.group && task.group.id);
+    const groupBroken = Boolean(task.group && task.group.broken);
+
+    const deletable = (!hasChallenge || challengeBroken) && (!hasGroup || groupBroken);
+    return !deletable;
+  });
+}
+
+export async function clearCompletedGroupTodos (store, payload) {
+  await axios.post(`/api/v4/tasks/group/${payload.groupId}/clearCompletedTodos`);
 }
 
 export function order (store, [rawTasks, tasksOrder]) {
@@ -192,6 +206,11 @@ export async function getCompletedGroupTasks (store, payload) {
   return response.data.data;
 }
 
+export async function getGroupReviewItems (store, payload) {
+  const response = await axios.get(`/api/v4/tasks/group/${payload.groupId}/reviews`);
+  return response.data.data;
+}
+
 export async function createGroupTasks (store, payload) {
   const response = await axios.post(`/api/v4/tasks/group/${payload.groupId}`, payload.tasks);
   return response.data.data;
@@ -209,6 +228,11 @@ export async function unassignTask (store, payload) {
 
 export async function needsWork (store, payload) {
   const response = await axios.post(`/api/v4/tasks/${payload.taskId}/needs-work/${payload.userId}`);
+  return response.data.data;
+}
+
+export async function needsWorkChallenge (store, payload) {
+  const response = await axios.post(`/api/v4/tasks/challenge/${payload.taskId}/needs-work/${payload.userId}`);
   return response.data.data;
 }
 

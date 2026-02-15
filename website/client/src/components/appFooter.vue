@@ -1,7 +1,6 @@
 <template>
   <div>
     <buy-gems-modal v-if="user" />
-    <privacy-modal />
     <footer>
       <!--
       <div class="columns d-flex w-100 justify-content-between">
@@ -831,7 +830,6 @@ import heart from '@/assets/svg/heart.svg?raw';
 // components & modals
 import { mapState } from '@/libs/store';
 import buyGemsModal from './payments/buyGemsModal.vue';
-import privacyModal from './settings/privacyModal.vue';
 import reportBug from '@/mixins/reportBug.js';
 import { worldStateMixin } from '@/mixins/worldState';
 
@@ -848,7 +846,6 @@ if (import.meta.env.TIME_TRAVEL_ENABLED === 'true') {
 export default {
   components: {
     buyGemsModal,
-    privacyModal,
   },
   mixins: [
     reportBug,

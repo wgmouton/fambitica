@@ -31,8 +31,12 @@ services:
       - S3_BUCKET=habitica
       - S3_PUBLIC_BASE_URL=http://127.0.0.1:9000/habitica
       - S3_FORCE_PATH_STYLE=true
+      - S3_INSECURE_SKIP_VERIFY=true
       - S3_TASKS_PREFIX=task-images/
+      - S3_QUESTS_PREFIX=quest-images/
       - INVITE_ONLY=false # change to `true` after registration of initial users, to restrict further registrations
+    ports:
+      - 3000:3000
     networks:
       - habitica
     labels:
@@ -102,20 +106,20 @@ services:
       - ./minio-data:/data
     networks:
       - habitica
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      /usr/bin/mc alias set minio http://minio:9000 minioadmin minioadmin &&
-      printf '{\"CORSRules\":[{\"AllowedOrigins\":[\"http://localhost:8080\"],\"AllowedMethods\":[\"GET\",\"PUT\",\"POST\",\"HEAD\"],\"AllowedHeaders\":[\"*\"],\"ExposeHeaders\":[\"ETag\"],\"MaxAgeSeconds\":3000}]}' > /tmp/cors.json &&
-      /usr/bin/mc mb -p minio/habitica || true &&
-      /usr/bin/mc anonymous set public minio/habitica || true &&
-      /usr/bin/mc cors set minio/habitica /tmp/cors.json || true
-      "
-    networks:
-      - habitica
+  # minio-init:
+  #   image: minio/mc:latest
+  #   depends_on:
+  #     - minio
+  #   entrypoint: >
+  #     /bin/sh -c "
+  #     /usr/bin/mc alias set minio http://minio:9000 minioadmin minioadmin &&
+  #     printf '{\"CORSRules\":[{\"AllowedOrigins\":[\"http://localhost:8080\"],\"AllowedMethods\":[\"GET\",\"PUT\",\"POST\",\"HEAD\"],\"AllowedHeaders\":[\"*\"],\"ExposeHeaders\":[\"ETag\"],\"MaxAgeSeconds\":3000}]}' > /tmp/cors.json &&
+  #     /usr/bin/mc mb -p minio/habitica || true &&
+  #     /usr/bin/mc anonymous set public minio/habitica || true &&
+  #     /usr/bin/mc cors set minio/habitica /tmp/cors.json || true
+  #     "
+  #   networks:
+  #     - habitica
 networks:
   habitica:
     driver: bridge

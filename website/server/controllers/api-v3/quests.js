@@ -57,12 +57,16 @@ api.createCustomQuest = {
     const validationErrors = req.validationErrors();
     if (validationErrors) throw validationErrors;
 
-    const group = await Group.getGroup({ user, groupId: req.params.groupId, fields: basicGroupFields.concat(' quest chat') });
+    const group = await Group.getGroup({ user, groupId: req.params.groupId, fields: basicGroupFields.concat(' quest chat managers') });
 
     if (!group) throw new NotFound(res.t('groupNotFound'));
     if (group.type !== 'party') throw new NotAuthorized(res.t('guildQuestsNotSupported'));
     if (!quest) throw new NotFound(apiError('questNotFound', { key: questKey }));
     if (group.quest.key) throw new NotAuthorized(res.t('questAlreadyUnderway'));
+    const leaderId = group.leader?._id || group.leader;
+    const isLeader = String(leaderId) === String(user._id);
+    const isManager = Boolean(group.managers && group.managers[user._id]);
+    if (!isLeader && !isManager) throw new NotAuthorized(res.t('notAuthorized'));
 
     const members = await User.find({
       'party._id': group._id,

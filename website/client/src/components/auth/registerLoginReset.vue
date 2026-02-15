@@ -345,6 +345,15 @@
     background-color: $purple-200;
     background: $purple-200; /* For browsers that do not support gradients */
     background: linear-gradient(to bottom, #4f2a93, #6133b4); /* Standard syntax */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #top-background,
+  .privacy-banner {
+    align-self: stretch;
   }
 
   ::-webkit-input-placeholder { /* Chrome/Opera/Safari */

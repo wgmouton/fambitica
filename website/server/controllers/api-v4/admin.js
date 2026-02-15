@@ -4,6 +4,7 @@ import uniqBy from 'lodash/uniqBy';
 import { v4 as uuid } from 'uuid';
 import { authWithHeaders } from '../../middlewares/auth';
 import { ensurePermission } from '../../middlewares/ensureAccessRight';
+import * as authLib from '../../libs/auth';
 import { model as User } from '../../models/user';
 import { model as UserHistory } from '../../models/userHistory';
 import { model as Group } from '../../models/group';
@@ -85,6 +86,32 @@ api.searchHero = {
     }
 
     res.respond(200, uniqBy(users, '_id'));
+  },
+};
+
+/**
+ * @api {post} /api/v4/admin/users Create a new local-auth user
+ * @apiName AdminCreateUser
+ * @apiGroup Admin
+ * @apiPermission Admin
+ *
+ * @apiParam (Body) {String} username Login name of the new user.
+ * @apiParam (Body) {String} email Email address of the new user
+ * @apiParam (Body) {String} password Password for the new user
+ * @apiParam (Body) {String} confirmPassword Password confirmation
+ */
+api.createUser = {
+  method: 'POST',
+  url: '/admin/users',
+  middlewares: [authWithHeaders(), ensurePermission('userSupport')],
+  async handler (req, res) {
+    const currentUser = res.locals.user;
+    res.locals.user = null;
+    try {
+      await authLib.registerLocal(req, res, { isV3: false });
+    } finally {
+      res.locals.user = currentUser;
+    }
   },
 };
 

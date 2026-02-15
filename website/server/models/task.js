@@ -153,6 +153,8 @@ export const TaskSchema = new Schema({
     completeByAll: { $type: Boolean, default: true }
   },
 
+  requiresReview: { $type: Boolean, default: false },
+
   reminders: [reminderSchema],
 
   byHabitica: { $type: Boolean, default: false }, // Flag of Tasks that were created by Habitica

@@ -148,11 +148,5 @@ export const tasksByCategory = { // eslint-disable-line import/prefer-default-ex
       notes: t('defaultTodoNotes'),
       byHabitica: true,
     },
-    {
-      type: 'reward',
-      text: t('defaultReward2Text'),
-      notes: t('defaultReward2Notes'),
-      value: 10,
-    },
   ],
 };

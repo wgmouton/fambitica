@@ -69,6 +69,14 @@ export async function getChallengeMembers (store, payload) {
     params.search = payload.searchTerm;
   }
 
+  if (payload.includeTasks) {
+    params.includeTasks = true;
+  }
+
+  if (payload.limit) {
+    params.limit = payload.limit;
+  }
+
   const response = await axios.get(url, { params });
   return response.data.data;
 }

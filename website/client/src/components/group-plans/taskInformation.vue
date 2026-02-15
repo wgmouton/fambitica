@@ -100,6 +100,7 @@
         @editTask="editTask"
         @taskSummary="taskSummary"
         @loadGroupCompletedTodos="loadGroupCompletedTodos"
+        @completedTodosCleared="completedTodosCleared"
         @taskDestroyed="taskDestroyed"
       />
     </div>
@@ -175,6 +176,7 @@
     margin-right: 8px;
     padding-top: 6px;
   }
+
 </style>
 
 <script>
@@ -419,6 +421,10 @@ export default {
           this.tasksByType.todo.push(task);
         }
       });
+    },
+    async completedTodosCleared () {
+      await this.loadTasks();
+      await this.loadGroupCompletedTodos();
     },
     createTask (type) {
       this.openCreateBtn = false;

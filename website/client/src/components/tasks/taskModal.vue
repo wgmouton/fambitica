@@ -640,6 +640,21 @@
           </div>
         </div>
         <div
+          v-if="reviewToggleVisible"
+          class="option mt-3"
+        >
+          <div class="form-group">
+            <label class="d-block mb-1">{{ $t('reviewRequired') }}</label>
+            <div class="toggle-group">
+              <toggle-checkbox
+                :checked.sync="task.requiresReview"
+                :disabled="challengeAccessRequired"
+                :text="$t('reviewRequired')"
+              />
+            </div>
+          </div>
+        </div>
+        <div
           v-if="advancedSettingsAvailable"
           class="advanced-settings mt-3"
         >
@@ -1773,12 +1788,18 @@ export default {
         this.$set(this.task.group, 'completeByAll', value !== 'single');
       },
     },
+    reviewToggleVisible () {
+      if (!this.task) return false;
+      const isGroupOrChallenge = Boolean(this.groupId || this.challengeId || this.isOriginalChallengeTask);
+      return isGroupOrChallenge && ['daily', 'todo'].includes(this.task.type);
+    },
   },
   watch: {
     task () {
       this.syncTask();
       this.normalizeReminders();
       this.normalizeGroupOptions();
+      this.normalizeReviewOptions();
     },
     'task.startDate': function taskStartDate () {
       this.calculateMonthlyRepeatDays();
@@ -1894,6 +1915,12 @@ export default {
       if (!this.task.group) this.$set(this.task, 'group', {});
       if (typeof this.task.group.completeByAll !== 'boolean') {
         this.$set(this.task.group, 'completeByAll', true);
+      }
+    },
+    normalizeReviewOptions () {
+      if (!this.task) return;
+      if (typeof this.task.requiresReview !== 'boolean') {
+        this.$set(this.task, 'requiresReview', false);
       }
     },
     defaultReminderDate () {

@@ -10,6 +10,7 @@ import { removeFromArray } from '../../libs/collectionManipulators';
 import * as Tasks from '../../models/task';
 import { model as Challenge } from '../../models/challenge';
 import { model as Group } from '../../models/group';
+import { model as User } from '../../models/user';
 import {
   NotFound,
   NotAuthorized,
@@ -714,6 +715,80 @@ api.updateTask = {
         task: savedTask,
       });
     }
+  },
+};
+
+/**
+ * @api {post} /api/v3/tasks/challenge/:taskId/needs-work/:userId Require more work for a challenge task
+ * @apiDescription Mark a challenge task as needing more work before it can be approved
+ * @apiVersion 3.0.0
+ * @apiName ChallengeTaskNeedsWork
+ * @apiGroup Task
+ *
+ * @apiParam (Path) {UUID} taskId The id of the user's challenge task
+ * @apiParam (Path) {UUID} userId The id of the assigned user
+ *
+ * @apiSuccess task The task that needs more work
+ */
+api.challengeTaskNeedsWork = {
+  method: 'POST',
+  url: '/tasks/challenge/:taskId/needs-work/:userId',
+  middlewares: [authWithHeaders()],
+  async handler (req, res) {
+    req.checkParams('taskId', apiError('taskIdRequired')).notEmpty().isUUID();
+    req.checkParams('userId', res.t('userIdRequired')).notEmpty().isUUID();
+
+    const reqValidationErrors = req.validationErrors();
+    if (reqValidationErrors) throw reqValidationErrors;
+
+    const { user } = res.locals;
+    const { taskId, userId } = req.params;
+
+    const [assignedUser, task] = await Promise.all([
+      User.findById(userId).exec(),
+      Tasks.Task.findOne({ _id: taskId }).exec(),
+    ]);
+
+    if (!assignedUser) throw new NotFound(res.t('userWithIDNotFound', { userId }));
+    if (!task) throw new NotFound(res.t('messageTaskNotFound'));
+
+    if (!task.challenge || !task.challenge.id || !task.userId) {
+      throw new BadRequest('Only challenge tasks can be reviewed here.');
+    }
+
+    if (task.userId !== userId) {
+      throw new BadRequest('Task not owned by this user.');
+    }
+
+    if (['daily', 'todo'].indexOf(task.type) === -1) {
+      throw new BadRequest('Cannot roll back use of Habits or Rewards.');
+    }
+
+    if (!task.completed) {
+      throw new BadRequest('Task not completed by this user.');
+    }
+
+    const challenge = await Challenge.findById(task.challenge.id).exec();
+    if (!challenge) throw new NotFound(res.t('challengeNotFound'));
+
+    const group = await Group.getGroup({
+      user,
+      groupId: challenge.group,
+      fields: 'leader managers type',
+      optionalMembership: true,
+    });
+
+    const isLeader = challenge.canModify(user);
+    const isGroupManager = Boolean(group)
+      && (group.leader === user._id || (group.managers && group.managers[user._id]));
+
+    if (!isLeader && !isGroupManager && !user.permissions.fullAccess) {
+      throw new NotAuthorized(res.t('onlyChalLeaderEditTasks'));
+    }
+
+    await scoreTasks(assignedUser, [{ id: task._id, direction: 'down' }], req, res);
+
+    res.respond(200, task);
   },
 };
 

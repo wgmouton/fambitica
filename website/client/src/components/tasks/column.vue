@@ -61,7 +61,9 @@
         ></div>
       </transition>
       <clear-completed-todos
-        v-if="activeFilter.label === 'complete2' && isUser === true && taskList.length > 0"
+        v-if="activeFilter.label === 'complete2' && canShowClearCompleted && taskList.length > 0"
+        :group-id="clearCompletedGroupId"
+        @cleared="completedTodosCleared"
       />
       <div
         v-if="isUser === true"
@@ -487,6 +489,14 @@ export default {
       }
       return this.taskList.length;
     },
+    canShowClearCompleted () {
+      if (this.isUser) return true;
+      return Boolean(this.group && this.group.type === 'party');
+    },
+    clearCompletedGroupId () {
+      if (this.isUser) return null;
+      return this.group && this.group.type === 'party' ? this.group._id : null;
+    },
   },
   watch: {
     taskList: {
@@ -498,6 +508,16 @@ export default {
     quickAddFocused (newValue) {
       if (newValue) this.quickAddRows = this.quickAddText.split('\n').length;
       if (!newValue) this.quickAddRows = 1;
+    },
+    group: {
+      handler (group) {
+        if (this.type !== 'todo') return;
+        if (this.activeFilter.label !== 'complete2') return;
+        if (group && group._id) {
+          this.$emit('loadGroupCompletedTodos');
+        }
+      },
+      immediate: true,
     },
   },
   created () {
@@ -654,6 +674,10 @@ export default {
     },
     taskSummary (task) {
       this.$emit('taskSummary', task);
+    },
+    completedTodosCleared () {
+      if (!this.group || !this.group._id) return;
+      this.$emit('completedTodosCleared');
     },
     activateFilter (type, filter = '', skipSave = false) {
       // Needs a separate API call as this data may not reside in store

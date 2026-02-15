@@ -1,5 +1,6 @@
 import nconf from 'nconf';
 import express from 'express';
+import swaggerUiDist from 'swagger-ui-dist';
 import expressValidator from 'express-validator';
 import path from 'path';
 import setupBody from './setupBody';
@@ -16,6 +17,8 @@ const RATE_LIMITER_V4_REGISTRATION_COST = nconf.get('RATE_LIMITER_V4_REGISTRATIO
 const RATE_LIMITER_V4_LOGIN_COST = nconf.get('RATE_LIMITER_V4_LOGIN_COST') || 10;
 
 const app = express();
+
+app.use('/swagger-ui', express.static(swaggerUiDist.getAbsoluteFSPath()));
 
 // re-set the view options because they are not inherited from the top level app
 setupExpress(app);

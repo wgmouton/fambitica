@@ -256,14 +256,6 @@ export default {
       this.$store.dispatch('user:fetch'),
       this.$store.dispatch('tasks:fetchUserTasks'),
     ]).then(() => {
-      let analyticsConsent = localStorage.getItem('analyticsConsent');
-      if (analyticsConsent !== null) {
-        analyticsConsent = analyticsConsent === 'true';
-        if (analyticsConsent !== this.user.preferences.analyticsConsent) {
-          this.$store.dispatch('user:set', { 'preferences.analyticsConsent': analyticsConsent });
-        }
-      }
-
       return this.loadAllTranslations();
     }).then(() => {
       this.$store.state.isUserLoaded = true;

@@ -24,6 +24,13 @@
         >
           {{ $t('selectQuest') }}
         </button>
+        <button
+          v-if="canCreateCustomQuest"
+          class="btn btn-primary mt-2"
+          @click="openCustomQuestModal()"
+        >
+          {{ $t('createCustomQuest') }}
+        </button>
       </div>
     </div>
     <div
@@ -702,6 +709,11 @@ export default {
       if (!this.group.quest) return {};
       return this.group.quest.details;
     },
+    canCreateCustomQuest () {
+      const isPartyLeader = this.group?.leader?._id === this.user._id || this.group?.leader === this.user._id;
+      const isManager = Boolean(this.group?.managers && this.group.managers[this.user._id]);
+      return !this.onPendingQuest && !this.onActiveQuest && (isPartyLeader || isManager);
+    },
     canEditQuest () {
       if (!this.group.quest) return false;
       const isPartyLeader = this.group.leader._id === this.user._id;
@@ -739,6 +751,9 @@ export default {
   methods: {
     openSelectQuestModal () {
       this.$root.$emit('bv::show::modal', 'quest-detail-modal');
+    },
+    openCustomQuestModal () {
+      this.$root.$emit('bv::show::modal', 'custom-quest-modal');
     },
     openQuestDetails () {
       this.$root.$emit('bv::show::modal', 'quest-detail-modal', {

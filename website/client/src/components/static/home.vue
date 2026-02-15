@@ -21,7 +21,7 @@
           id="intro-signup"
         >
           <div class="d-flex justify-content-center pb-5 mb-5">
-            <div class="w-33 mr-5 mt-5">
+            <div class="intro-signup-column mt-5">
               <img
                 src="@/assets/images/home/home-main@3x.png"
                 width="357px"
@@ -257,8 +257,10 @@
 
 @import url('https://fonts.googleapis.com/css?family=Varela+Round');
 
-  .w-33 {
-    width: 33%;
+  .intro-signup-column {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
   }
 
   #front {

@@ -31,10 +31,21 @@
 
 <script>
 export default {
+  props: {
+    groupId: {
+      type: String,
+      default: null,
+    },
+  },
   methods: {
-    clearTodos () {
+    async clearTodos () {
       if (!window.confirm(this.$t('clearCompletedConfirm'))) return; // eslint-disable-line no-alert
-      this.$store.dispatch('tasks:clearCompletedTodos');
+      if (this.groupId) {
+        await this.$store.dispatch('tasks:clearCompletedGroupTodos', { groupId: this.groupId });
+        this.$emit('cleared');
+        return;
+      }
+      await this.$store.dispatch('tasks:clearCompletedTodos');
     },
   },
 };

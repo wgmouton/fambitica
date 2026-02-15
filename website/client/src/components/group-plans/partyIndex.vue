@@ -12,6 +12,14 @@
       </router-link>
       <router-link
         class="nav-link"
+        :to="{name: 'partyTaskReview'}"
+        exact="exact"
+        :class="{'active': $route.name === 'partyTaskReview'}"
+      >
+        {{ $t('reviewCompletions') }}
+      </router-link>
+      <router-link
+        class="nav-link"
         :to="{name: 'partyDetailInformation'}"
         exact="exact"
         :class="{'active': $route.name === 'partyDetailInformation'}"

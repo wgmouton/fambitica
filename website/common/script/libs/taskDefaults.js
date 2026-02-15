@@ -35,6 +35,7 @@ export default function taskDefaults (task, user) {
       },
       completeByAll: true,
     },
+    requiresReview: false,
     reminders: [],
     attribute: 'str',
     createdAt: new Date(), // TODO these are going to be overwritten by the server...

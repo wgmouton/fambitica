@@ -5,6 +5,7 @@
   >
     <group-form-modal v-if="isParty" />
     <quest-detail-modal :group="group" />
+    <custom-quest-modal v-if="isParty" :group="group" />
     <participant-list-modal :group="group" />
     <invitation-list-modal :group="group" />
     <group-gems-modal />
@@ -333,6 +334,7 @@ import goldGuildBadgeIcon from '@/assets/svg/gold-guild-badge-small.svg?raw';
 import silverGuildBadgeIcon from '@/assets/svg/silver-guild-badge-small.svg?raw';
 import bronzeGuildBadgeIcon from '@/assets/svg/bronze-guild-badge-small.svg?raw';
 import QuestDetailModal from './questDetailModal';
+import CustomQuestModal from './customQuestModal';
 import RightSidebar from '@/components/groups/rightSidebar';
 import InvitationListModal from './invitationListModal';
 import { PAGES } from '@/libs/consts';
@@ -342,6 +344,7 @@ export default {
   components: {
     InvitationListModal,
     QuestDetailModal,
+    CustomQuestModal,
     RightSidebar,
     groupFormModal,
     participantListModal,

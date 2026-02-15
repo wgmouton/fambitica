@@ -114,6 +114,7 @@
   "taskApprovalWasNotRequested": "Approval has not been requested for this task.",
   "approvals": "Approvals",
   "approvalRequired": "Needs Approval",
+  "reviewRequired": "Requires Review",
   "weekly": "Weekly",
   "monthly": "Monthly",
   "yearly": "Yearly",

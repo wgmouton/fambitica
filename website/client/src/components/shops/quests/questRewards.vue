@@ -81,6 +81,26 @@
       </item-with-label>
 
       <item-with-label
+        v-for="(reward, index) in (quest.drop.custom || [])"
+        :key="`custom_${index}`"
+        :item="{}"
+        class="item-with-label"
+      >
+        <div slot="itemImage">
+          <img
+            v-if="reward.image"
+            :src="reward.image"
+            class="custom-reward-image"
+            :alt="reward.text"
+          >
+          <div v-else class="custom-reward-placeholder"></div>
+        </div>
+        <div slot="label">
+          {{ reward.text || $t('customQuestReward') }}
+        </div>
+      </item-with-label>
+
+      <item-with-label
         v-for="drop in getDropsList(quest.drop.items, false)"
         :key="`${drop.type}_${drop.key}`"
         :item="{}"
@@ -180,6 +200,20 @@ export default {
 
   .quest-rewards {
     background-color: $gray-700;
+  }
+
+  .custom-reward-image {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .custom-reward-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    background-color: $gray-500;
   }
 
   .header {
