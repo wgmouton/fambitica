@@ -862,7 +862,7 @@ schema.methods.startQuest = async function startQuest (user) {
           identifier: 'questStarted',
         });
       }
-// 
+//
     // add email to send if that user did not disabled this email
     // if (member.preferences.emailNotifications.questStarted !== false) {
     //   membersToEmail.push(member);

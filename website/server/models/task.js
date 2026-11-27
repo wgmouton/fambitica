@@ -79,7 +79,7 @@ export const TaskSchema = new Schema({
           return !validator.isUUID(val);
         },
         msg: 'Task short names cannot be uuids.',
-      }, 
+      },
       {
         async validator (alias) {
           const taskDuplicated = await Task.findOne({ // eslint-disable-line no-use-before-define

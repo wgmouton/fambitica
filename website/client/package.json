@@ -52,7 +52,7 @@
     "vuejs-datepicker": "https://github.com/habitrpg/vuejs-datepicker.git#153d339e4dbebb73733658aeda1d5b7fcc55b0a0"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-amd64-gnu": "^4.43.0",
+    "@rollup/rollup-linux-x64-gnu": "^4.43.0",
     "@rollup/rollup-linux-arm64-gnu": "^4.43.0"
   },
   "devDependencies": {

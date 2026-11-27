@@ -50,7 +50,6 @@ api.createCustomQuest = {
     const { user } = res.locals;
     const questKey = "custom";
     const quest = req.body;
-    console.log(quest)
 
     req.checkParams('groupId', apiError('groupIdRequired')).notEmpty();
 
@@ -97,7 +96,7 @@ api.createCustomQuest = {
       },
     }).exec();
 
-    _.each(members, member => {
+    each(members, member => {
       group.quest.members[member._id] = true;
     });
 
@@ -150,13 +149,84 @@ api.createCustomQuest = {
       quest,
     });
 
-    console.log("==== hi 3");
+  },
+};
+
+/**
+ * @api {post} /api/v3/groups/:groupId/quests/invite/:questKey Invite users to a quest
+ * @apiName InviteToQuest
+ * @apiGroup Quest
+ *
+ * @apiParam (Path) {String} groupId The group _id (or 'party')
+ * @apiParam (Path) {String} questKey
+ *
+ * @apiSuccess {Object} data Quest object
+ *
+ * @apiUse GroupNotFound
+ * @apiUse QuestNotFound
+ */
+api.inviteToQuest = {
+  method: 'POST',
+  url: '/groups/:groupId/quests/invite/:questKey',
+  middlewares: [authWithHeaders()],
+  async handler (req, res) {
+    const { user } = res.locals;
+    const { questKey } = req.params;
+    const quest = questScrolls[questKey];
+
+    req.checkParams('groupId', apiError('groupIdRequired')).notEmpty();
+
+    const validationErrors = req.validationErrors();
+    if (validationErrors) throw validationErrors;
+
+    const group = await Group.getGroup({ user, groupId: req.params.groupId, fields: basicGroupFields.concat(' quest chat') });
+
+    if (!group) throw new NotFound(res.t('groupNotFound'));
+    if (group.type !== 'party') throw new NotAuthorized(res.t('guildQuestsNotSupported'));
+    if (!quest) throw new NotFound(apiError('questNotFound', { key: questKey }));
+    if (!user.items.quests[questKey]) throw new NotAuthorized(res.t('questNotOwned'));
+    if (group.quest.key) throw new NotAuthorized(res.t('questAlreadyUnderway'));
+
+    const members = await User.find({
+      'party._id': group._id,
+      _id: { $ne: user._id },
+    })
+      .select('auth preferences.emailNotifications preferences.pushNotifications preferences.language profile.name pushDevices webhooks')
+      .exec();
+
+    group.markModified('quest');
+    group.quest.key = questKey;
+    group.quest.details = quest;
+    group.quest.leader = user._id;
+    group.quest.members = {};
+    group.quest.members[user._id] = true;
+
+    user.party.quest.RSVPNeeded = false;
+    user.party.quest.key = questKey;
+    user.party.quest.details = quest;
+
+
+    await User.updateMany({
+      'party._id': group._id,
+      _id: { $ne: user._id },
+    }, {
+      $set: {
+        'party.quest.RSVPNeeded': false,
+        'party.quest.key': questKey,
+        'party.quest.details': quest,
+      },
+    }).exec();
+
+
+    each(members, member => {
+      group.quest.members[member._id] = true;
+    });
+
 
     if (canStartQuestAutomatically(group)) {
       await group.startQuest(user);
     }
 
-    console.log("==== hi 4");
 
     const [savedGroup] = await Promise.all([
       group.save(),
@@ -208,6 +278,7 @@ api.createCustomQuest = {
       group,
       quest,
     });
+
 
     await UserHistory.beginUserHistoryUpdate(user._id, req.headers)
       .withQuestInviteResponse(group.quest.key, 'invite')
