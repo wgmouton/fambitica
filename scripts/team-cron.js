@@ -102,6 +102,13 @@ async function updateTeamTasks (team) {
 
 module.exports = async function processTeamsCron() {
   const activeTeams = await Group.find({
+  //   "purchased.plan.customerId": { $exists: true },
+  //   $or: [
+  //     { "purchased.plan.dateTerminated": { $exists: false } },
+  //     { "purchased.plan.dateTerminated": null },
+  //     { "purchased.plan.dateTerminated": { $gt: new Date() } },
+  //   ],
+  // }).exec();
     'purchased.plan.customerId': { $exists: true },
   }, { cron: 1, leader: 1, purchased: 1 }).exec();
 

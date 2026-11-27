@@ -77,24 +77,6 @@
       </div>
       <!--
       <div class="form-group">
-        <lockable-label
-          :text="$t('groupUse')"
-        />
-        <select-translated-array
-          :items="[
-            'groupParentChildren',
-            'groupFriends',
-            'groupManager',
-            'groupTeacher'
-          ]"
-          class="group-input"
-          :placeholder="'groupUseDefault'"
-          :value="newGroup.demographics"
-          @select="newGroup.demographics = $event"
-        />
-      </div>
-      -->
-      <div class="form-group">
         <button
           class="btn btn-primary btn-lg btn-block btn-payment"
           :disabled="!newGroupIsReady"
@@ -293,6 +275,8 @@ export default {
           setLocalSetting(CONSTANTS.savedAppStateValues.SAVED_APP_STATE, JSON.stringify(appState));
 
           this.$router.push(`/group-plans/${newGroup._id}/task-information`);
+          // const habiticaUrl = `${window.location.protocol}//${window.location.host}`;
+          // window.location.assign(`${habiticaUrl}/group-plans/${newGroup._id}/task-information`);
           return;
         }
 

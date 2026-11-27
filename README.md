@@ -1,4 +1,5 @@
-# Habitica Self-Hosted
+# Habitica Self-Hosted Tuned for a young family
+## This is a very purpose built fork for habitca that focus on the homeassistant integration and tweeked for use with a younder family. This is not a production ready for and will never be one.
 
 Adaptions and infrastructure to facilitate self-hosting of the habit-building program [Habitica](https://habitica.com). It is based on the source code and assets of the [Habitica Repository](https://github.com/HabitRPG/habitica), hence the [LICENSE](https://github.com/HabitRPG/habitica/blob/develop/LICENSE) from there applies here and to the adaptions in this repository as well.
 
@@ -72,7 +73,7 @@ services:
     networks:
       - habitica
   mongo:
-    image: docker.io/mongo:latest # better to replace 'latest' with the concrete mongo version (e.g., the most recent one)
+    image: docker.io/mongo:5.0
     restart: unless-stopped
     hostname: mongo
     command: ["--replSet", "rs", "--bind_ip_all", "--port", "27017"]
@@ -94,9 +95,6 @@ networks:
   habitica:
     driver: bridge
 ```
-
-> [!IMPORTANT]
-> If you are planning to run the Habitica containers on a Raspberry Pi 4, you might not be able to use `mongo:latest` (see [issue 20](https://github.com/awinterstein/habitica/issues/20)). In this case you can try to use `mongo:bionic` instead.
 
 ## Optimized Setup with Docker Compose
 

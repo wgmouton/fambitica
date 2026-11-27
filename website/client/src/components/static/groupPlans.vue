@@ -13,21 +13,9 @@
             class="party"
             src="../../assets/images/group-plans-static/party@3x.png"
           >
-          <h1
-            v-if="upgradingGroup._id"
-            class="mt-5"
-          >
-            {{ $t('upgradeYourCrew') }}
-          </h1>
-          <h1
-            v-else
-            class="mt-5"
-          >
-            {{ $t('groupPlanTitle') }}
-          </h1>
-          <p class="mb-0">
-            {{ $t('groupPlanDesc') }}
-          </p>
+          <h1 class="mt-5" v-if="upgradingGroup._id">{{ $t('upgradeYourCrew') }}</h1>
+          <h1 class="mt-5" v-else>{{ $t('groupPlanTitle') }}</h1>
+          <p class="mb-0">{{ $t('groupPlanDesc') }}</p>
           <div class="text-center">
             <button
               class="btn btn-primary cta-button white mt-4 mb-3"

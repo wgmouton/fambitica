@@ -171,12 +171,12 @@ export async function update (req, res, { isV3 = false }) {
 
     const matchingGroups = await Groups.find({
       _id: { $in: groupsToMirror },
-      'purchased.plan.customerId': { $exists: true },
-      $or: [
-        { 'purchased.plan.dateTerminated': { $exists: false } },
-        { 'purchased.plan.dateTerminated': null },
-        { 'purchased.plan.dateTerminated': { $gt: new Date() } },
-      ],
+      // 'purchased.plan.customerId': { $exists: true },
+      // $or: [
+      //   { 'purchased.plan.dateTerminated': { $exists: false } },
+      //   { 'purchased.plan.dateTerminated': null },
+      //   { 'purchased.plan.dateTerminated': { $gt: new Date() } },
+      // ],
     }, {
       _id: 1,
     }).lean().exec();

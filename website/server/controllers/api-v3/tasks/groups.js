@@ -90,9 +90,9 @@ api.getGroupTasks = {
     const group = await Group.getGroup({
       user,
       groupId: req.params.groupId,
-      fields: requiredGroupFields.concat(' purchased'),
+      fields: requiredGroupFields,
     });
-    if (groupSubscriptionNotFound(group)) throw new NotFound(res.t('groupNotFound'));
+    // if (groupSubscriptionNotFound(group)) throw new NotFound(res.t('groupNotFound'));
 
     const tasks = await getTasks(req, res, { user, group });
     res.respond(200, tasks);

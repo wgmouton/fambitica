@@ -109,6 +109,22 @@
           v-html="$t('avoidSPIDetails', spiLinkData)">
         </div>
       </b-popover>
+      <div class="form-group">
+        <lockable-label
+          :class-override="cssClass('headings')"
+          :locked="challengeAccessRequired"
+          text="Image"
+        />
+        <input
+          ref="inputToFocus"
+          v-model="task.image"
+          class="form-control input-image"
+          :class="cssClass('input')"
+          type="text"
+          spellcheck="true"
+          placeholder="Image URL"
+        >
+      </div>
       <div
         class="form-group mb-0"
       >
@@ -541,6 +557,21 @@
               />
             </div>
           </div>
+          <!-- <div class="form-group row mt-3 mb-3">
+            <label
+              v-once
+              class="col-10 mb-1"
+            >All assigned must complete</label>
+            <div class="col-12">
+              <checkbox
+                v-if="!disableEdit"
+                :id="`completeByAll`"
+                :disabled="disabled"
+                class="input-group-prepend"
+                :class="{'cursor-auto': disabled}"
+              />
+            </div>
+          </div> -->
         </div>
         <div
           v-if="advancedSettingsAvailable"
@@ -1392,12 +1423,14 @@ export default {
         && this.purpose === 'edit';
     },
     advancedSettingsShowTaskAlias () {
-      return this.isUserTask && this.user.preferences.developerMode;
+      return true
+      // return this.isUserTask && this.user.preferences.developerMode;
     },
     advancedSettingsAvailable () {
-      return this.advancedSettingsShowRestoreStreak
-          || this.advancedSettingsShowAdjustCounter
-          || this.advancedSettingsShowTaskAlias;
+      return true
+      // return this.advancedSettingsShowRestoreStreak
+      //     || this.advancedSettingsShowAdjustCounter
+      //     || this.advancedSettingsShowTaskAlias;
     },
     // endregion advanced settings
     checklistEnabled () {

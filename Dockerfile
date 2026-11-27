@@ -31,7 +31,7 @@ RUN grep "/static/mobileApp/sounds/" /usr/src/habitica/ -lr | xargs sed -i 's#/s
 
 # Create configuration file (some values are needed for the client build already)
 RUN echo '{\n\
-    "BASE_URL": "http://localhost:3000",\n\
+    "BASE_URL": "http://0.0.0.0:3000",\n\
     "CRON_SAFE_MODE": "false",\n\
     "CRON_SEMI_SAFE_MODE": "false",\n\
     "DISABLE_REQUEST_LOGGING": "true",\n\
@@ -84,40 +84,39 @@ COPY --from=build /usr/src/habitica/config.json /var/lib/habitica/config.json
 
 
 # Copy the scripts and cron job for resetting group dailies on a daily basis
-RUN mkdir -p /var/lib/habitica/scripts/
-COPY --from=build /usr/src/habitica/scripts/team-cron.js /var/lib/habitica/scripts/team-cron.js
-COPY --from=build /usr/src/habitica/scripts/team-cron/run-team-cron.js /var/lib/habitica/
-RUN apt-get update && apt-get -y install cron
-RUN mkdir -p /etc/cron.d
-COPY --from=build /usr/src/habitica/scripts/team-cron/habiticateamcron /etc/cron.d/habiticateamcron
-RUN chmod 0644 /etc/cron.d/habiticateamcron
-RUN crontab /etc/cron.d/habiticateamcron
+# RUN mkdir -p /var/lib/habitica/scripts/
+# COPY --from=build /usr/src/habitica/scripts/team-cron.js /var/lib/habitica/scripts/team-cron.js
+# COPY --from=build /usr/src/habitica/scripts/team-cron/run-team-cron.js /var/lib/habitica/
+# RUN apt-get update && apt-get -y install cron
+# RUN mkdir -p /etc/cron.d
+# COPY --from=build /usr/src/habitica/scripts/team-cron/habiticateamcron /etc/cron.d/habiticateamcron
+# RUN chmod 0644 /etc/cron.d/habiticateamcron
+# RUN crontab /etc/cron.d/habiticateamcron
 
-CMD sh -c 'printenv | grep -v "no_proxy" >> /etc/environment && /etc/init.d/cron start && node /var/lib/habitica/website/transpiled-babel/index.js'
+# CMD sh -c 'printenv | grep -v "no_proxy" >> /etc/environment && /etc/init.d/cron start && node /var/lib/habitica/website/transpiled-babel/index.js'
+CMD sh -c 'printenv | grep -v "no_proxy" >> /etc/environment && node /var/lib/habitica/website/transpiled-babel/index.js'
 
 
 # Container for providing the build web component of Habitica
-FROM caddy AS client
+# FROM caddy AS client
 
-COPY --from=build /usr/src/habitica/website/client/dist /var/www
+# COPY --from=build /usr/src/habitica/website/client/dist /var/www
 
-ENV BACKEND_SERVER=server:3000
-
-RUN echo -e ":80 {\n\
-	@backend not {\n\
-		path /static/audio/\n\
-		path /static/css/\n\
-		path /static/emails/\n\
-		path /static/icons/\n\
-		path /static/img/\n\
-		path /static/js/\n\
-		path /static/merch/\n\
-		path /static/npc/\n\
-		path /static/presskit/\n\
-		path /index.html\n\
-	}\n\
-\n\
-	root * /var/www\n\
-	reverse_proxy @backend {\$BACKEND_SERVER:server:3000}\n\
-	file_server\n\
-}" > /etc/caddy/Caddyfile
+# RUN echo -e ":80 {\n\
+# 	@backend not {\n\
+# 		path /static/audio/\n\
+# 		path /static/css/\n\
+# 		path /static/emails/\n\
+# 		path /static/icons/\n\
+# 		path /static/img/\n\
+# 		path /static/js/\n\
+# 		path /static/merch/\n\
+# 		path /static/npc/\n\
+# 		path /static/presskit/\n\
+# 		path /index.html\n\
+# 	}\n\
+# \n\
+# 	root * /var/www\n\
+# 	reverse_proxy @backend server:3000\n\
+# 	file_server\n\
+# }" > /etc/caddy/Caddyfile

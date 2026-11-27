@@ -42,27 +42,15 @@ function canStartQuestAutomatically (group) {
 
 const api = {};
 
-/**
- * @api {post} /api/v3/groups/:groupId/quests/invite/:questKey Invite users to a quest
- * @apiName InviteToQuest
- * @apiGroup Quest
- *
- * @apiParam (Path) {String} groupId The group _id (or 'party')
- * @apiParam (Path) {String} questKey
- *
- * @apiSuccess {Object} data Quest object
- *
- * @apiUse GroupNotFound
- * @apiUse QuestNotFound
- */
-api.inviteToQuest = {
+api.createCustomQuest = {
   method: 'POST',
-  url: '/groups/:groupId/quests/invite/:questKey',
+  url: '/groups/:groupId/quests/custom',
   middlewares: [authWithHeaders()],
   async handler (req, res) {
     const { user } = res.locals;
-    const { questKey } = req.params;
-    const quest = questScrolls[questKey];
+    const questKey = "custom";
+    const quest = req.body;
+    console.log(quest)
 
     req.checkParams('groupId', apiError('groupIdRequired')).notEmpty();
 
@@ -74,7 +62,6 @@ api.inviteToQuest = {
     if (!group) throw new NotFound(res.t('groupNotFound'));
     if (group.type !== 'party') throw new NotAuthorized(res.t('guildQuestsNotSupported'));
     if (!quest) throw new NotFound(apiError('questNotFound', { key: questKey }));
-    if (!user.items.quests[questKey]) throw new NotAuthorized(res.t('questNotOwned'));
     if (group.quest.key) throw new NotAuthorized(res.t('questAlreadyUnderway'));
 
     const members = await User.find({
@@ -85,13 +72,15 @@ api.inviteToQuest = {
       .exec();
 
     group.markModified('quest');
-    group.quest.key = questKey;
+    group.quest.key = "custom";
+    group.quest.details = quest;
     group.quest.leader = user._id;
     group.quest.members = {};
     group.quest.members[user._id] = true;
 
     user.party.quest.RSVPNeeded = false;
-    user.party.quest.key = questKey;
+    user.party.quest.key = "custom";
+    user.party.quest.details = quest;
 
     await User.updateMany({
       'party._id': group._id,
@@ -99,17 +88,71 @@ api.inviteToQuest = {
     }, {
       $set: {
         'party.quest.RSVPNeeded': true,
-        'party.quest.key': questKey,
+        'party.quest.key': "custom",
+        'party.quest.details': quest,
       },
     }).exec();
 
-    each(members, member => {
-      group.quest.members[member._id] = null;
+    _.each(members, member => {
+      group.quest.members[member._id] = true;
     });
 
     if (canStartQuestAutomatically(group)) {
       await group.startQuest(user);
     }
+
+    const [savedGroup] = await Promise.all([
+      group.save(),
+      user.save(),
+    ]);
+
+    res.respond(200, savedGroup.quest);
+
+    // send out invites
+    const inviterVars = getUserInfo(user, ['name', 'email']);
+    const membersToEmail = members.filter(async member => {
+      // send push notifications while filtering members before sending emails
+      if (member.preferences.pushNotifications.invitedQuest !== false) {
+        await sendPushNotification(
+          member,
+          {
+            title: quest.text,
+            message: res.t('questInvitationNotificationInfo', member.preferences.language),
+            identifier: 'questInvitation',
+            category: 'questInvitation',
+          },
+        );
+      }
+
+      // Send webhooks
+      questActivityWebhook.send(member, {
+        type: 'questInvited',
+        group,
+        quest,
+      });
+
+      return member.preferences.emailNotifications.invitedQuest !== false;
+    });
+    sendTxnEmail(membersToEmail, `invite-${quest.boss ? 'boss' : 'collection'}-quest`, [
+      { name: 'QUEST_NAME', content: quest.text },
+      { name: 'INVITER', content: inviterVars.name },
+      { name: 'PARTY_URL', content: '/party' },
+    ]);
+
+    // Send webhook to the inviter too
+    questActivityWebhook.send(user, {
+      type: 'questInvited',
+      group,
+      quest,
+    });
+
+    console.log("==== hi 3");
+
+    if (canStartQuestAutomatically(group)) {
+      await group.startQuest(user);
+    }
+
+    console.log("==== hi 4");
 
     const [savedGroup] = await Promise.all([
       group.save(),
@@ -129,7 +172,7 @@ api.inviteToQuest = {
         await sendPushNotification(
           member,
           {
-            title: quest.text(member.preferences.language),
+            title: quest.text, //(member.preferences.language),
             message: res.t('questInvitationNotificationInfo', member.preferences.language),
             identifier: 'questInvitation',
             category: 'questInvitation',
@@ -150,7 +193,7 @@ api.inviteToQuest = {
     }
 
     sendTxnEmail(membersToEmail, `invite-${quest.boss ? 'boss' : 'collection'}-quest`, [
-      { name: 'QUEST_NAME', content: quest.text() },
+      { name: 'QUEST_NAME', content: quest.text },
       { name: 'INVITER', content: inviterVars.name },
       { name: 'PARTY_URL', content: '/party' },
     ]);
@@ -473,21 +516,22 @@ api.abortQuest = {
     if (!group.quest.active) throw new NotFound(res.t('noActiveQuestToAbort'));
     if (user._id !== group.leader && user._id !== group.quest.leader) throw new NotAuthorized(res.t('onlyLeaderAbortQuest'));
 
-    const questKey = group.quest.key;
-    const questName = questScrolls[questKey].text('en');
-    const newChatMessage = await group.sendChat({
-      message: `\`${common.i18n.t('chatQuestAborted', { username: user.profile.name, questName }, 'en')}\``,
-      info: {
-        type: 'quest_abort',
-        user: user.profile.name,
-        quest: questKey,
-      },
-    });
-    await newChatMessage.save();
+    // const questName = group.quest.details.text;
+    // const newChatMessage = await group.sendChat({
+    //   message: `\`${common.i18n.t('chatQuestAborted', { username: user.profile.name, questName }, 'en')}\``,
+    //   info: {
+    //     type: 'quest_abort',
+    //     user: user.profile.name,
+    //     quest: group.quest.key,
+    //   },
+    // });
+    // await newChatMessage.save();
 
     const memberUpdates = User.updateMany({
       'party._id': groupId,
     }, Group.cleanQuestParty()).exec();
+
+    const questKey = group.quest.key
 
     const questLeaderUpdate = User.updateOne({
       _id: group.quest.leader,

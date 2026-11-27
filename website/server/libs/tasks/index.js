@@ -42,8 +42,8 @@ import logger from '../logger';
  */
 async function createTasks (req, res, options = {}) {
   const {
-    user,
-    challenge,
+    user, 
+    challenge,  
     group,
   } = options;
 
@@ -165,12 +165,12 @@ async function getTasks (req, res, options = {}) {
       upgradedGroups = await Group.find(
         {
           _id: { $in: groupsToMirror },
-          'purchased.plan.customerId': { $exists: true },
-          $or: [
-            { 'purchased.plan.dateTerminated': { $exists: false } },
-            { 'purchased.plan.dateTerminated': null },
-            { 'purchased.plan.dateTerminated': { $gt: new Date() } },
-          ],
+          // 'purchased.plan.customerId': { $exists: true },
+          // $or: [
+          //   { 'purchased.plan.dateTerminated': { $exists: false } },
+          //   { 'purchased.plan.dateTerminated': null },
+          //   { 'purchased.plan.dateTerminated': { $gt: new Date() } },
+          // ],
         },
         { _id: 1 },
       ).lean().exec();
@@ -326,8 +326,9 @@ function canNotEditTasks (group, user, assignedUserId) {
 }
 
 function groupSubscriptionNotFound (group) {
-  return !group || !group.purchased || !group.purchased.plan || !group.purchased.plan.customerId
-   || (group.purchased.plan.dateTerminated && group.purchased.plan.dateTerminated < new Date());
+  // return !group || !group.purchased || !group.purchased.plan || !group.purchased.plan.customerId
+  //  || (group.purchased.plan.dateTerminated && group.purchased.plan.dateTerminated < new Date());
+  return false;
 }
 
 async function getGroupFromTaskAndUser (task, user) {

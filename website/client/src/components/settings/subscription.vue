@@ -192,7 +192,7 @@
             <div
               v-if="paymentMethodLogo.icon"
               class="svg svg-icon mb-4"
-              :class="paymentMethodLogo.class"
+              :class="paymentMethodlogino.class"
               v-html="paymentMethodLogo.icon"
             >
             </div>

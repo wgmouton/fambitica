@@ -12,6 +12,7 @@ import { NotFoundPage } from './shared-route-imports';
 // NOTE: when adding a page make sure to implement the `common:setTitle` action
 
 const Logout = () => import('@/components/auth/logout');
+const Avatar = () => import('@/components/avatar');
 
 // Hall
 const HallPage = () => import('@/components/hall/index');
@@ -40,6 +41,7 @@ const StablePage = () => import('@/components/inventory/stable/index');
 const GroupPage = () => import('@/components/groups/group');
 const GroupPlansAppPage = () => import('@/components/static/groupPlans');
 const LookingForParty = () => import('@/components/groups/lookingForParty');
+const PartyIndex = () => import('@/components/group-plans/partyIndex');
 
 // Group Plans
 const GroupPlanIndex = () => import('@/components/group-plans/index');
@@ -77,6 +79,24 @@ const router = new VueRouter({
   // NOTE: when adding a new route entry make sure to implement the `common:setTitle` action
   // in the route component to set a specific subtitle for the page.
   routes: [
+    {
+      name: 'avatar',
+      path: '/avatar/:userId',
+      component: Avatar,
+      props: true,
+      meta: { requiresLogin: false },
+      children: [
+        { name: 'full', path: 'full', component: Avatar },
+        { name: 'head', path: 'head', component: Avatar },
+        { name: 'body', path: 'body', component: Avatar },
+      ],
+    },
+    {
+      name: 'register', path: '/register', component: RegisterLoginReset, meta: { requiresLogin: false },
+    },
+    {
+      name: 'login', path: '/login', component: RegisterLoginReset, meta: { requiresLogin: false },
+    },
     { name: 'logout', path: '/logout', component: Logout },
     { name: 'tasks', path: '/', component: UserTasks },
     {
@@ -114,7 +134,26 @@ const router = new VueRouter({
         { name: 'time', path: 'time', component: TimeTravelersPage },
       ],
     },
-    { name: 'party', path: '/party', component: GroupPage },
+    {
+      name: 'party',
+      path: '/party',
+      component: PartyIndex,
+      props: true,
+      children: [
+        {
+          name: 'partyDetailTaskInformation',
+          path: '/party/tasks',
+          component: GroupPlanTaskInformation,
+          props: true,
+        },
+        {
+          name: 'partyDetailInformation',
+          path: '/party/information',
+          component: GroupPage,
+          props: true,
+        },
+      ],
+    },
     { name: 'lookingForParty', path: '/looking-for-party', component: LookingForParty },
     { name: 'groupPlan', path: '/group-plans', component: GroupPlansAppPage },
     {

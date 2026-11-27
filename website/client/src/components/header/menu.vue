@@ -196,47 +196,6 @@
               </router-link>
             </div>
           </li>
-          <b-nav-item
-            v-if="!user.party._id"
-            class="topbar-item"
-            :class="{'active': $route.path.startsWith('/party')}"
-            @click="openPartyModal()"
-          >
-            {{ $t('party') }}
-          </b-nav-item>
-          <li
-            class="topbar-item droppable"
-            :class="{
-              'active': $route.path.startsWith('/group-plans')}"
-          >
-            <div
-              v-if="groupPlans && groupPlans.length > 0"
-              class="chevron rotate"
-              @click="dropdownMobile($event)"
-            >
-              <div
-                v-once
-                class="chevron-icon-down"
-                v-html="icons.chevronDown"
-              ></div>
-            </div>
-            <router-link
-              class="nav-link"
-              :to="groupPlanTopLink"
-            >
-              {{ $t('group') }}
-            </router-link>
-            <div class="topbar-dropdown">
-              <router-link
-                v-for="group in groupPlans"
-                :key="group._id"
-                class="topbar-dropdown-item dropdown-item"
-                :to="{name: 'groupPlanDetailTaskInformation', params: {groupId: group._id}}"
-              >
-                {{ group.name }}
-              </router-link>
-            </div>
-          </li>
           <li
             class="topbar-item droppable"
             :class="{
@@ -297,74 +256,10 @@
             <div class="topbar-dropdown">
               <router-link
                 class="topbar-dropdown-item dropdown-item"
-                :to="{name: 'faq'}"
-              >
-                {{ $t('faq') }}
-              </router-link>
-              <router-link
-                class="topbar-dropdown-item dropdown-item"
                 :to="{name: 'overview'}"
               >
                 {{ $t('overview') }}
               </router-link>
-            </div>
-          </li>
-          <li
-            v-if="hasElevatedPrivileges"
-            class="topbar-item droppable"
-            :class="{
-              'active': $route.path.startsWith('/admin')}"
-          >
-            <div
-              class="chevron rotate"
-              @click="dropdownMobile($event)"
-            >
-              <div
-                v-once
-                class="chevron-icon-down"
-                v-html="icons.chevronDown"
-              ></div>
-            </div>
-            <router-link
-              v-if="hasPermission(user, 'userSupport')"
-              class="nav-link"
-              :to="{name: 'adminPanel'}"
-            >
-              {{ $t('admin') }}
-            </router-link>
-            <a
-              v-else
-              href="#"
-              class="nav-link"
-            >
-              {{ $t('admin') }}
-            </a>
-            <div class="topbar-dropdown">
-              <router-link
-                v-if="hasPermission(user, 'userSupport')"
-                class="topbar-dropdown-item dropdown-item"
-                :to="{name: 'adminPanel'}"
-              >
-                {{ $t("adminPanel") }}
-              </router-link>
-              <router-link
-                v-if="hasPermission(user, 'accessControl')"
-                class="topbar-dropdown-item dropdown-item"
-                :to="{name: 'blockers'}"
-              >
-                {{ $t("siteBlockers") }}
-              </router-link>
-              <!--
-              <a
-                v-if="hasPermission(user, 'news')"
-                class="topbar-dropdown-item dropdown-item"
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://panel.habitica.com"
-              >
-                {{ $t('newsroom') }}
-              </a>
-              -->
             </div>
           </li>
         </b-navbar-nav>

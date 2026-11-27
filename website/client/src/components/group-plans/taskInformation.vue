@@ -7,7 +7,7 @@
       ref="taskModal"
       :task="workingTask"
       :purpose="taskFormPurpose"
-      :group-id="groupId"
+      :group-id="group._id"
       @cancel="cancelTaskModal()"
       @taskCreated="loadTasks"
       @taskEdited="loadTasks"
@@ -244,6 +244,9 @@ export default {
   },
   computed: {
     ...mapState({ user: 'user.data' }),
+    isParty () {
+      return this.$route.path.startsWith('/party');
+    },
     tagsByType () {
       const userTags = this.user.tags;
       const tagsByType = {
@@ -274,9 +277,13 @@ export default {
       return tagsByType;
     },
     canCreateTasks () {
+      console.log(this);
+      console.log(this.group);
       if (!this.group) return false;
-      return (this.group.leader && this.group.leader._id === this.user._id)
+      const test = (this.group.leader && this.group.leader._id === this.user._id)
         || (this.group.managers && Boolean(this.group.managers[this.user._id]));
+      console.log(test);
+      return test;
     },
     groupStartTime () {
       if (!this.group || !this.group.cron) return null;
@@ -302,7 +309,10 @@ export default {
     next();
   },
   mounted () {
+    if (this.$route.path === '/party') this.$router.push('/party/tasks');
+    if (this.isParty) this.searchId = 'party';
     if (!this.searchId) this.searchId = this.groupId;
+    // const type = this.isParty ? 'party' : 'guilds';
     this.load();
 
     this.$root.$on('habitica:team-sync', () => {
@@ -312,20 +322,51 @@ export default {
   },
   methods: {
     async load () {
-      this.group = await this.$store.dispatch('guilds:getGroup', {
-        groupId: this.searchId,
-      });
-      if (!this.group?.purchased?.active) {
-        if (this.group.type === 'guild') this.$router.push(`/groups/guild/${this.group._id}`);
-        if (this.group.type === 'party') this.$router.push('/party');
+      if (this.searchId === 'party' && !this.user.party._id) {
+        this.$root.$emit('bv::show::modal', 'create-party-modal');
         return;
       }
-      this.$store.dispatch('common:setTitle', {
-        subSection: this.group.name,
-        section: this.$route.path.startsWith('/group-plans') ? this.$t('groupPlans') : this.$t('group'),
-      });
-      const members = await this.$store.dispatch('members:getGroupMembers', { groupId: this.searchId });
+      if (this.isParty) {
+        await this.$store.dispatch('party:getParty', true);
+        this.group = this.$store.state.party.data;
+        this.$store.dispatch('common:setTitle', {
+          section: this.$route.path.startsWith('/group-plans') ? this.$t('groupPlans') : this.$t('guilds'),
+          subSection: this.group.name,
+        });
+      } else {
+        const group = await this.$store.dispatch('guilds:getGroup', { groupId: this.searchId });
+        this.$set(this, 'group', group);
+        this.$store.dispatch('common:setTitle', {
+          section: this.$route.path.startsWith('/group-plans') ? this.$t('groupPlans') : this.$t('guilds'),
+          subSection: group.name,
+        });
+      }
+
+      // const groupId = this.searchId === 'party' ? this.user.party._id : this.searchId;
+      // if (this.hasUnreadMessages(groupId)) {
+      //   const notification = this.user
+      //     .notifications.find(n => n.type === 'NEW_CHAT_MESSAGE' && n.data.group.id === groupId);
+      //   const notificationId = notification && notification.id;
+      //   this.$store.dispatch('chat:markChatSeen', { groupId, notificationId });
+      // }
+      // this.group = await this.$store.dispatch('guilds:getGroup', {
+      //   groupId: this.searchId,
+      // });
+      // if (!this.group?.purchased?.active) {
+      //   if (this.group.type === 'guild') this.$router.push(`/groups/guild/${this.group._id}`);
+      //   if (this.group.type === 'party') this.$router.push('/party/tasks');
+      //   return;
+      // }
+      const members = await this.$store.dispatch('members:getGroupMembers', { groupId: this.group._id });
       this.group.members = members;
+      console.log(this);
+
+      if (this.isParty && !this.user.preferences.tasks.mirrorGroupTasks[this.group._id]) {
+        console.log(this.user.preferences);
+        this.changeMirrorPreference(true);
+      } else {
+        console.log('Copy set');
+      }
 
       this.loadTasks();
       if (this.user.flags.tour.groupPlans !== -2) {
@@ -341,7 +382,7 @@ export default {
       };
 
       const tasks = await this.$store.dispatch('tasks:getGroupTasks', {
-        groupId: this.searchId,
+        groupId: this.group._id,
       });
 
       tasks.forEach(task => {
@@ -369,7 +410,7 @@ export default {
     },
     async loadGroupCompletedTodos () {
       const completedTodos = await this.$store.dispatch('tasks:getCompletedGroupTasks', {
-        groupId: this.searchId,
+        groupId: this.group._id,
       });
 
       completedTodos.forEach(task => {
