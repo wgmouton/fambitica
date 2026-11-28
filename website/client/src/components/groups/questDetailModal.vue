@@ -6,6 +6,7 @@
     :hide-footer="true"
     :hide-header="true"
     :modal-class="dialogClass"
+    @show="onModalShow"
   >
     <div class="dialog-close">
       <close-icon @click="close()" />
@@ -363,6 +364,8 @@ export default {
       selectMode: true,
       selectedQuest: {},
       fromSelectionDialog: false,
+      openedWithPayload: false,
+      details: null,
       icons: Object.freeze({
         navigationBack,
       }),
@@ -472,12 +475,22 @@ export default {
       this.fromSelectionDialog = false;
 
       if (selectQuestPayload) {
+        this.openedWithPayload = true;
         this.selectMode = false;
         this.selectedQuest = selectQuestPayload.key;
         this.details = selectQuestPayload.details;
       } else {
+        this.openedWithPayload = false;
         this.selectMode = true;
       }
+    },
+    onModalShow () {
+      if (this.openedWithPayload) {
+        this.openedWithPayload = false;
+        return;
+      }
+      this.selectMode = true;
+      this.details = null;
     },
   },
 };

@@ -185,6 +185,18 @@
                 </span>
               </b-dropdown-item>
               <b-dropdown-item
+                v-if="shouldShowRemoveChallengeMember(member._id)"
+                @click="removeChallengeMember(member, index)"
+              >
+                <span class="dropdown-icon-item">
+                  <div
+                    class="svg-icon inline block-icon"
+                    v-html="icons.blockIcon"
+                  ></div>
+                  <span class="text">{{ $t('removeFromChallenge') }}</span>
+                </span>
+              </b-dropdown-item>
+              <b-dropdown-item
                 v-if="shouldShowLeaderFunctions(member._id)"
                 @click="removeMember(member, index)"
               >
@@ -504,6 +516,13 @@ export default {
     challengeId () {
       return this.$store.state.memberModalOptions.challengeId;
     },
+    challengeLeaderId () {
+      return this.$store.state.memberModalOptions.challengeLeaderId;
+    },
+    canManageChallengeMembers () {
+      if (!this.challengeId) return false;
+      return Boolean(this.$store.state.memberModalOptions.canManageChallengeMembers);
+    },
     loading () {
       return this.$store.state.memberModalOptions.loading;
     },
@@ -559,6 +578,8 @@ export default {
       this.$store.state.memberModalOptions.challengeId = data.challengeId;
       this.$store.state.memberModalOptions.groupId = data.groupId;
       this.$store.state.memberModalOptions.group = data.group;
+      this.$store.state.memberModalOptions.challengeLeaderId = data.challengeLeaderId || null;
+      this.$store.state.memberModalOptions.canManageChallengeMembers = Boolean(data.canManageChallengeMembers);
       this.$store.state.memberModalOptions.memberCount = data.memberCount;
       this.$store.state.memberModalOptions.viewingMembers = data.viewingMembers;
       this.$store.state.memberModalOptions.fetchMoreMembers = data.fetchMoreMembers;
@@ -720,6 +741,24 @@ export default {
         progressMemberId: member._id,
       });
     },
+    async removeChallengeMember (member, index) {
+      const confirmed = window.confirm(this.$t('removeFromChallengeConfirm'));
+      if (!confirmed) return;
+      try {
+        await this.$store.dispatch('members:removeChallengeMember', {
+          challengeId: this.challengeId,
+          memberId: member._id,
+          keep: 'remove-all',
+        });
+      } catch (err) {
+        window.alert(err.response?.data?.message || this.$t('error'));
+        return;
+      }
+      this.members.splice(index, 1);
+      if (this.$store.state.memberModalOptions.memberCount > 0) {
+        this.$store.state.memberModalOptions.memberCount -= 1;
+      }
+    },
     shouldShowAddManager (memberId) {
       if (!this.isLeader && !this.isAdmin) return false;
       if (memberId === this.group.leader || memberId === this.group.leader._id) return false;
@@ -733,6 +772,12 @@ export default {
     },
     shouldShowLeaderFunctions (memberId) {
       return !this.challengeId && (this.isLeader || this.isAdmin) && this.user._id !== memberId;
+    },
+    shouldShowRemoveChallengeMember (memberId) {
+      if (!this.challengeId || !this.canManageChallengeMembers) return false;
+      if (this.user._id === memberId) return false;
+      if (this.challengeLeaderId && String(this.challengeLeaderId) === String(memberId)) return false;
+      return true;
     },
   },
 };

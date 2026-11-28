@@ -211,6 +211,7 @@
   "approveTask": "Approve Task",
   "needsWork": "Needs Work",
   "reviewCompletions": "Review Completions",
+  "partyInformation": "Party Information",
   "noCompletionsToReview": "No completed tasks to review yet.",
   "reviewNotAuthorized": "You do not have permission to review party tasks.",
   "viewRequests": "View Requests",

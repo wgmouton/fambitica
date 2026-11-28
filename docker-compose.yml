@@ -1,17 +1,7 @@
+# hallo world
 services:
-  # server:
-  #   image: ""
-  #   depends_on:
-  #     - mongo
-  #   environment:
-  #     - NODE_DB_URI=mongodb://mongo/habitica # this only needs to be adapted if using a separate database
-  #     - BASE_URL=http://127.0.0.1:8080 # change this to the URL under which your instance will be reachable
-  #     - INVITE_ONLY=false # change to `true` after registration of initial users, to restrict further registrations
-  #   networks:
-  #     - habitica
-  #   ports:
-  #     - "3000:3000"
   server:
+    image: ${FAMBITICA_IMAGE:-registry.services.mouton.me/fambitica:v1.0}
     build:
       context: .
       dockerfile: ./Dockerfile
@@ -29,7 +19,7 @@ services:
       - S3_ACCESS_KEY_ID=minioadmin
       - S3_SECRET_ACCESS_KEY=minioadmin
       - S3_BUCKET=habitica
-      - S3_PUBLIC_BASE_URL=http://127.0.0.1:9000/habitica
+      - S3_PUBLIC_BASE_URL=http://127.0.0.1:9000
       - S3_FORCE_PATH_STYLE=true
       - S3_INSECURE_SKIP_VERIFY=true
       - S3_TASKS_PREFIX=task-images/
@@ -60,10 +50,8 @@ services:
       - habitica
   mongo:
     image: mongo:latest
-    # image: docker.io/mongo:latest
     restart: unless-stopped
     hostname: mongo
-    # command: ["--replSet", "rs", "--bind_ip_all", "--port", "27017"]
     command: ["--bind_ip_all", "--port", "27017"]
     healthcheck:
       test: echo "try { rs.status() } catch (err) { rs.initiate() }" | mongosh --port 27017 --quiet
@@ -92,7 +80,7 @@ services:
     ports:
       - "8081:8081"
     networks:
-      habitica:
+      - habitica
   minio:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
@@ -106,20 +94,6 @@ services:
       - ./minio-data:/data
     networks:
       - habitica
-  # minio-init:
-  #   image: minio/mc:latest
-  #   depends_on:
-  #     - minio
-  #   entrypoint: >
-  #     /bin/sh -c "
-  #     /usr/bin/mc alias set minio http://minio:9000 minioadmin minioadmin &&
-  #     printf '{\"CORSRules\":[{\"AllowedOrigins\":[\"http://localhost:8080\"],\"AllowedMethods\":[\"GET\",\"PUT\",\"POST\",\"HEAD\"],\"AllowedHeaders\":[\"*\"],\"ExposeHeaders\":[\"ETag\"],\"MaxAgeSeconds\":3000}]}' > /tmp/cors.json &&
-  #     /usr/bin/mc mb -p minio/habitica || true &&
-  #     /usr/bin/mc anonymous set public minio/habitica || true &&
-  #     /usr/bin/mc cors set minio/habitica /tmp/cors.json || true
-  #     "
-  #   networks:
-  #     - habitica
 networks:
   habitica:
     driver: bridge

@@ -754,6 +754,8 @@ export default {
         challengeId: this.challenge._id,
         groupId: 'challenge', // @TODO: change these terrible settings
         group: this.challenge.group,
+        challengeLeaderId: this.challenge.leader && (this.challenge.leader._id || this.challenge.leader),
+        canManageChallengeMembers: this.canManageChallengeMembers,
         memberCount: this.challenge.memberCount,
         viewingMembers: this.members,
         fetchMoreMembers: this.loadMembers,

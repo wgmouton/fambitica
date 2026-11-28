@@ -157,17 +157,8 @@
               </router-link>
             </div>
           </li>
-          <b-nav-item
-            v-if="user.party._id && user._id !== partyLeaderId"
-            class="topbar-item"
-            :class="{'active': $route.path.startsWith('/party')}"
-            tag="li"
-            :to="{name: 'partyDetailTaskInformation'}"
-          >
-            {{ $t('party') }}
-          </b-nav-item>
           <li
-            v-if="user.party._id && user._id === partyLeaderId"
+            v-if="user.party._id"
             class="topbar-item droppable"
             :class="{'active': $route.path.startsWith('/party')}"
           >
@@ -189,6 +180,25 @@
             </router-link>
             <div class="topbar-dropdown">
               <router-link
+                class="topbar-dropdown-item dropdown-item"
+                :to="{name: 'partyDetailTaskInformation'}"
+              >
+                {{ $t('groupTaskBoard') }}
+              </router-link>
+              <router-link
+                class="topbar-dropdown-item dropdown-item"
+                :to="{name: 'partyTaskReview'}"
+              >
+                {{ $t('reviewCompletions') }}
+              </router-link>
+              <router-link
+                class="topbar-dropdown-item dropdown-item"
+                :to="{name: 'partyDetailInformation'}"
+              >
+                {{ $t('partyInformation') }}
+              </router-link>
+              <router-link
+                v-if="user._id === partyLeaderId"
                 class="topbar-dropdown-item dropdown-item"
                 :to="{name: 'lookingForParty'}"
               >
@@ -265,7 +275,9 @@
           <li
             class="topbar-item droppable"
             v-if="user.permissions.fullAccess ||
-                  user.permissions.userSupport"
+                  user.permissions.userSupport ||
+                  user.permissions.groupSupport ||
+                  user.permissions.accessControl"
             :class="{
               'active': $route.path.startsWith('/admin')}"
           >
@@ -287,18 +299,25 @@
             </router-link>
             <div class="topbar-dropdown">
               <router-link
+                v-if="user.permissions.fullAccess || user.permissions.userSupport"
                 class="topbar-dropdown-item dropdown-item"
                 :to="{name: 'adminPanel'}"
               >
                 User Management
               </router-link>
-            </div>
-            <div class="topbar-dropdown">
               <router-link
+                v-if="user.permissions.fullAccess || user.permissions.groupSupport"
                 class="topbar-dropdown-item dropdown-item"
-                :to="{name: 'adminGroups'}"
+                :to="{name: 'groupAdmin'}"
               >
                 Party Management
+              </router-link>
+              <router-link
+                v-if="user.permissions.fullAccess || user.permissions.accessControl"
+                class="topbar-dropdown-item dropdown-item"
+                :to="{name: 'blockers'}"
+              >
+                {{ $t('siteBlockers') }}
               </router-link>
             </div>
           </li>

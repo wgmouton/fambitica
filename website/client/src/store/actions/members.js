@@ -87,6 +87,16 @@ export async function getChallengeMemberProgress (store, payload) {
   return response;
 }
 
+export async function removeChallengeMember (store, payload) {
+  const url = `${apiv4Prefix}/challenges/${payload.challengeId}/remove-member`;
+  const data = {
+    memberId: payload.memberId,
+    keep: payload.keep,
+  };
+  const response = await axios.post(url, data);
+  return response.data.data;
+}
+
 export async function sendPrivateMessage (store, payload) {
   const url = `${apiv4Prefix}/members/send-private-message`;
   const data = {

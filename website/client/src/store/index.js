@@ -110,6 +110,8 @@ export default function clientStore () {
         viewingMembers: [],
         groupId: '',
         challengeId: '',
+        challengeLeaderId: null,
+        canManageChallengeMembers: false,
         group: {},
         loading: false,
       },

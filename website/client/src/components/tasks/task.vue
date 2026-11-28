@@ -32,14 +32,15 @@
           <div
             class="task-control habit-control"
             :class="[{
-              'habit-control-positive-enabled': task.up && !showTaskLockIcon,
-              'habit-control-positive-disabled': !task.up && !showTaskLockIcon,
+              'habit-control-positive-enabled': task.up && !showTaskLockIcon && !isHabitUpLimitReached,
+              'habit-control-positive-disabled': (!task.up || isHabitUpLimitReached) && !showTaskLockIcon,
               'task-not-scoreable': showTaskLockIcon,
+              'habit-limit-reached': isHabitUpLimitReached,
             }, controlClass.up.inner]"
             tabindex="0"
             role="button"
             :aria-label="$t('scoreUp')"
-            :aria-disabled="showTaskLockIcon || (!task.up && !showTaskLockIcon)"
+            :aria-disabled="showTaskLockIcon || (!task.up && !showTaskLockIcon) || isHabitUpLimitReached"
             @click="score('up')"
             @keypress.enter="score('up')"
           >
@@ -369,14 +370,15 @@
           <div
             class="task-control habit-control"
             :class="[{
-              'habit-control-negative-enabled': task.down && !showTaskLockIcon,
-              'habit-control-negative-disabled': !task.down && !showTaskLockIcon,
+              'habit-control-negative-enabled': task.down && !showTaskLockIcon && !isHabitDownLimitReached,
+              'habit-control-negative-disabled': (!task.down || isHabitDownLimitReached) && !showTaskLockIcon,
               'task-not-scoreable': showTaskLockIcon,
+              'habit-limit-reached': isHabitDownLimitReached,
             }, controlClass.down.inner]"
             tabindex="0"
             role="button"
             :aria-label="$t('scoreDown')"
-            :aria-disabled="showTaskLockIcon || (!task.down && !showTaskLockIcon)"
+            :aria-disabled="showTaskLockIcon || (!task.down && !showTaskLockIcon) || isHabitDownLimitReached"
             @click="score('down')"
             @keypress.enter="score('down')"
           >
@@ -855,6 +857,11 @@
     cursor: pointer;
   }
 
+  .task-control.habit-limit-reached {
+    opacity: 0.45;
+    cursor: default;
+  }
+
   .task-not-scoreable {
     .task-control, .reward-control {
       cursor: default !important;
@@ -1135,6 +1142,26 @@ export default {
       }
       return true;
     },
+    habitUpLimit () {
+      if (this.task.type !== 'habit') return null;
+      const limit = Number(this.task.counterUpLimit);
+      return Number.isFinite(limit) && limit > 0 ? limit : null;
+    },
+    habitDownLimit () {
+      if (this.task.type !== 'habit') return null;
+      const limit = Number(this.task.counterDownLimit);
+      return Number.isFinite(limit) && limit > 0 ? limit : null;
+    },
+    isHabitUpLimitReached () {
+      if (!this.habitUpLimit) return false;
+      const current = Number(this.task.counterUp) || 0;
+      return current >= this.habitUpLimit;
+    },
+    isHabitDownLimitReached () {
+      if (!this.habitDownLimit) return false;
+      const current = Number(this.task.counterDown) || 0;
+      return current >= this.habitDownLimit;
+    },
   },
   methods: {
     ...mapActions({
@@ -1214,6 +1241,16 @@ export default {
     async score (direction) {
       if (this.showTaskLockIcon) return;
       if (this.task.type === 'habit' && !this.task[direction]) return;
+      if (this.task.type === 'habit') {
+        if (direction === 'up' && this.isHabitUpLimitReached) {
+          this.text(this.$t('habitLimitReachedUp'));
+          return;
+        }
+        if (direction === 'down' && this.isHabitDownLimitReached) {
+          this.text(this.$t('habitLimitReachedDown'));
+          return;
+        }
+      }
       if (
         this.isGroupTask && direction === 'down'
         && ['todo', 'daily'].indexOf(this.task.type) !== -1

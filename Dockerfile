@@ -4,24 +4,35 @@ FROM node:20 AS build
 ARG CI=true
 ARG NODE_ENV=production
 
-RUN git config --global url."https://".insteadOf git://
+RUN git config --global url."https://".insteadOf git:// \
+    && git config --global --add url."https://github.com/".insteadOf ssh://git@github.com/ \
+    && git config --global --add url."https://github.com/".insteadOf git@github.com:
 
 WORKDIR /usr/src/habitica
 
 # Install main packages
 COPY ["package.json", "package-lock.json", "./"]
-RUN npm pkg set scripts.postinstall="echo \"Skipping postinstall\"" && npm install
+RUN npm pkg delete scripts.postinstall && npm ci --include=dev --no-audit --no-fund
 
 # Install client packages
 COPY ["website/client/package.json", "website/client/package-lock.json", "./website/client/"]
-RUN cd website/client/ && npm pkg set scripts.postinstall="echo \"Skipping postinstall\"" && npm install
+RUN cd website/client/ && npm pkg delete scripts.postinstall && npm ci --include=dev --no-audit --no-fund
 
 # Make the source code available in the container
-COPY --exclude=.git --exclude=Dockerfile . /usr/src/habitica
+COPY . .
 
 # Copy assets into the public directory for being included in the release
-RUN mkdir -p /usr/src/habitica/website/client/public/static/mobileApp/images/
-RUN find /usr/src/habitica/habitica-images \( -iname "*.gif" -o -iname "*.png" \) -exec cp -t /usr/src/habitica/website/client/public/static/mobileApp/images/ {} \;
+RUN node -e '\
+  const fs = require("node:fs"); \
+  const path = require("node:path"); \
+  const destination = "website/client/public/static/mobileApp/images"; \
+  const images = fs.readdirSync("habitica-images", { recursive: true, withFileTypes: true }) \
+    .filter(file => file.isFile() && /\.(gif|png)$/i.test(file.name)); \
+  if (images.length === 0) throw new Error("Initialize the habitica-images submodule before building."); \
+  fs.mkdirSync(destination, { recursive: true }); \
+  for (const file of images) { \
+    fs.copyFileSync(path.join(file.parentPath, file.name), path.join(destination, file.name)); \
+  }'
 
 # Replace media URLs to AWS with relative paths
 RUN grep "https://habitica-assets.s3.amazonaws.com/" /usr/src/habitica/ -lr | xargs sed -i 's#https://habitica-assets.s3.amazonaws.com/#/static/#g'
@@ -82,6 +93,7 @@ RUN echo '{\n\
 FROM node:20 AS server
 
 ENV NODE_ENV=production
+WORKDIR /var/lib/habitica
 
 COPY --from=build /usr/src/habitica/node_modules /var/lib/habitica/node_modules
 
@@ -105,7 +117,7 @@ COPY --from=build /usr/src/habitica/config.json /var/lib/habitica/config.json
 # RUN crontab /etc/cron.d/habiticateamcron
 
 # CMD sh -c 'printenv | grep -v "no_proxy" >> /etc/environment && /etc/init.d/cron start && node /var/lib/habitica/website/transpiled-babel/index.js'
-CMD sh -c 'printenv | grep -v "no_proxy" >> /etc/environment && node /var/lib/habitica/website/transpiled-babel/index.js'
+CMD ["node", "website/transpiled-babel/index.js"]
 
 
 # Container for providing the build web component of Habitica

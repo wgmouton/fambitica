@@ -65,6 +65,8 @@ export default function taskDefaults (task, user) {
       frequency: 'daily',
       counterUp: 0,
       counterDown: 0,
+      counterUpLimit: null,
+      counterDownLimit: null,
     });
   }
 

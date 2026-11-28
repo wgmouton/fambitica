@@ -440,6 +440,62 @@ api.addChallengeMember = {
 };
 
 /**
+ * @api {post} /api/v3/challenges/:challengeId/remove-member Remove a member from a challenge
+ * @apiName RemoveChallengeMember
+ * @apiGroup Challenge
+ * @apiParam (Path) {UUID} challengeId The challenge _id
+ * @apiParam (Body) {UUID} memberId The user _id to remove
+ * @apiParam (Body) {String="remove-all","keep-all"} [keep="remove-all"] Whether to keep or remove the challenge tasks
+ */
+api.removeChallengeMember = {
+  method: 'POST',
+  url: '/challenges/:challengeId/remove-member',
+  middlewares: [authWithHeaders()],
+  async handler (req, res) {
+    const { user } = res.locals;
+    const keep = req.body.keep === 'keep-all' ? 'keep-all' : 'remove-all';
+
+    req.checkParams('challengeId', res.t('challengeIdRequired')).notEmpty().isUUID();
+    req.checkBody('memberId', apiError('memberIdRequired')).notEmpty().isUUID();
+
+    const validationErrors = req.validationErrors();
+    if (validationErrors) throw validationErrors;
+
+    const challenge = await Challenge.findOne({ _id: req.params.challengeId }).exec();
+    if (!challenge) throw new NotFound(res.t('challengeNotFound'));
+
+    const group = await Group.getGroup({
+      user,
+      groupId: challenge.group,
+      fields: `${basicGroupFields} purchased managers`,
+      optionalMembership: true,
+    });
+    if (!group) throw new NotFound(res.t('challengeNotFound'));
+
+    const isChallengeLeader = challenge.leader === user._id;
+    const isAdmin = user.hasPermission('challengeAdmin');
+    const isPartyParentOrLeader = group.type === 'party'
+      && (group.leader === user._id || Boolean(group.managers && group.managers[user._id]));
+    if (!isAdmin && !isChallengeLeader && !isPartyParentOrLeader) {
+      throw new NotAuthorized(res.t('onlyChalLeaderEditTasks'));
+    }
+
+    const { memberId } = req.body;
+    if (String(memberId) === String(challenge.leader)) {
+      throw new NotAuthorized(res.t('challengeLeaderCannotBeRemoved'));
+    }
+
+    const member = await User.findById(memberId).exec();
+    if (!member) throw new NotFound(res.t('userNotFound'));
+    if (!challenge.isMember(member)) throw new NotAuthorized(res.t('challengeMemberNotFound'));
+
+    await challenge.unlinkTasks(member, keep);
+
+    res.respond(200, {});
+  },
+};
+
+/**
  * @api {post} /api/v3/challenges/:challengeId/leave Leave a challenge
  * @apiName LeaveChallenge
  * @apiGroup Challenge

@@ -592,6 +592,80 @@
           </div>
         </div>
         <div
+          v-if="task.type === 'habit'"
+          class="option mt-3 habit-limits"
+        >
+          <div class="form-group">
+            <lockable-label
+              :locked="challengeAccessRequired"
+              :text="$t('habitLimitTitle')"
+            />
+            <div class="small-text text-muted mb-2">
+              {{ $t('habitLimitDescription') }}
+            </div>
+            <div class="habit-limit-row">
+              <div class="custom-control custom-checkbox mr-3">
+                <input
+                  :id="`habit-limit-up-${task._id}`"
+                  v-model="habitLimitUpEnabled"
+                  class="custom-control-input"
+                  type="checkbox"
+                  :disabled="challengeAccessRequired"
+                >
+                <label
+                  class="custom-control-label"
+                  :for="`habit-limit-up-${task._id}`"
+                >
+                  {{ $t('habitLimitPositive') }}
+                </label>
+              </div>
+              <div class="limit-input-wrapper">
+                <input
+                  v-model.number="task.counterUpLimit"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  :disabled="!habitLimitUpEnabled || challengeAccessRequired"
+                  :placeholder="$t('habitLimitValue')"
+                >
+                <div class="small-text text-muted mt-1">
+                  {{ $t('habitLimitUsed', { count: task.counterUp || 0 }) }}
+                </div>
+              </div>
+            </div>
+            <div class="habit-limit-row mt-2">
+              <div class="custom-control custom-checkbox mr-3">
+                <input
+                  :id="`habit-limit-down-${task._id}`"
+                  v-model="habitLimitDownEnabled"
+                  class="custom-control-input"
+                  type="checkbox"
+                  :disabled="challengeAccessRequired"
+                >
+                <label
+                  class="custom-control-label"
+                  :for="`habit-limit-down-${task._id}`"
+                >
+                  {{ $t('habitLimitNegative') }}
+                </label>
+              </div>
+              <div class="limit-input-wrapper">
+                <input
+                  v-model.number="task.counterDownLimit"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  :disabled="!habitLimitDownEnabled || challengeAccessRequired"
+                  :placeholder="$t('habitLimitValue')"
+                >
+                <div class="small-text text-muted mt-1">
+                  {{ $t('habitLimitUsed', { count: task.counterDown || 0 }) }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
           v-if="groupId"
           class="option group-options mt-3"
         >
@@ -1438,6 +1512,27 @@
     }
   }
 
+  .habit-limits {
+    .habit-limit-row {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      border: 1px solid $gray-500;
+      border-radius: 6px;
+      background: $gray-700;
+    }
+
+    .limit-input-wrapper {
+      min-width: 140px;
+    }
+
+    .custom-control-label {
+      font-weight: 600;
+    }
+  }
+
   input, textarea, input.form-control, textarea.form-control {
     padding: 0.25rem 0.75rem;
     line-height: 1.71;
@@ -1604,6 +1699,36 @@ export default {
       const filter = this.imageFilter.trim().toLowerCase();
       if (!filter) return this.imageItems;
       return this.imageItems.filter(item => item.key.toLowerCase().includes(filter));
+    },
+    habitLimitUpEnabled: {
+      get () {
+        if (!this.task || this.task.type !== 'habit') return false;
+        return Number(this.task.counterUpLimit) > 0;
+      },
+      set (value) {
+        if (!this.task || this.task.type !== 'habit') return;
+        if (!value) {
+          this.$set(this.task, 'counterUpLimit', null);
+          return;
+        }
+        const current = Number(this.task.counterUpLimit);
+        this.$set(this.task, 'counterUpLimit', Number.isFinite(current) && current > 0 ? Math.floor(current) : 1);
+      },
+    },
+    habitLimitDownEnabled: {
+      get () {
+        if (!this.task || this.task.type !== 'habit') return false;
+        return Number(this.task.counterDownLimit) > 0;
+      },
+      set (value) {
+        if (!this.task || this.task.type !== 'habit') return;
+        if (!value) {
+          this.$set(this.task, 'counterDownLimit', null);
+          return;
+        }
+        const current = Number(this.task.counterDownLimit);
+        this.$set(this.task, 'counterDownLimit', Number.isFinite(current) && current > 0 ? Math.floor(current) : 1);
+      },
     },
     // region advanced settings
     advancedSettingsShowAdjustCounter () {
@@ -1897,6 +2022,16 @@ export default {
       this.task.image = url;
       this.$root.$emit('bv::hide::modal', 'task-image-picker');
     },
+    normalizeHabitLimits () {
+      if (!this.task || this.task.type !== 'habit') return;
+      const normalize = value => {
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed) || parsed <= 0) return null;
+        return Math.floor(parsed);
+      };
+      this.task.counterUpLimit = normalize(this.task.counterUpLimit);
+      this.task.counterDownLimit = normalize(this.task.counterDownLimit);
+    },
     normalizeReminders () {
       if (!this.task) return;
       if (!Array.isArray(this.task.reminders)) {
@@ -2008,6 +2143,7 @@ export default {
       if (!this.canSave) return;
       if (this.newChecklistItem) this.addChecklistItem();
       this.cleanReminders();
+      this.normalizeHabitLimits();
 
       if (this.task.type === 'reward') {
         this.validateValue('taskValue');

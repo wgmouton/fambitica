@@ -379,6 +379,8 @@ export const HabitSchema = new Schema(_.defaults({
   down: { $type: Boolean, default: true },
   counterUp: { $type: Number, default: 0 },
   counterDown: { $type: Number, default: 0 },
+  counterUpLimit: { $type: Number, default: null },
+  counterDownLimit: { $type: Number, default: null },
   frequency: { $type: String, default: 'daily', enum: ['daily', 'weekly', 'monthly'] },
 }, habitDailySchema()), subDiscriminatorOptions);
 export const habit = Task.discriminator('habit', HabitSchema);

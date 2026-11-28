@@ -96,6 +96,17 @@ networks:
     driver: bridge
 ```
 
+## Publish to the NAS registry
+
+With Docker authenticated to `registry.services.mouton.me`, build and publish the `linux/amd64` server image from this checkout.
+
+```sh
+git submodule update --init --recursive
+docker compose build --push server
+```
+
+The default image is `registry.services.mouton.me/fambitica:v1.0`. Set `FAMBITICA_IMAGE` to publish a different tag.
+
 ## Optimized Setup with Docker Compose
 
 As there's probably a web server running on the host already, acting as a reverse proxy for Habitica, this web server could be used to sever the static client files for Habitica as well.

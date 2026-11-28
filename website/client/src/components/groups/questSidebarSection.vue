@@ -750,6 +750,10 @@ export default {
   },
   methods: {
     openSelectQuestModal () {
+      if (this.$bvModal && this.$bvModal.show) {
+        this.$bvModal.show('quest-detail-modal');
+        return;
+      }
       this.$root.$emit('bv::show::modal', 'quest-detail-modal');
     },
     openCustomQuestModal () {

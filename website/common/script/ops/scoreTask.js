@@ -272,6 +272,16 @@ export default function scoreTask (options = {}, req = {}) {
   if (task.value > user.stats.gp && task.type === 'reward') throw new NotAuthorized(i18n.t('messageNotEnoughGold', req.language));
 
   if (task.type === 'habit') {
+    if (!cron) {
+      const limit = direction === 'up' ? task.counterUpLimit : task.counterDownLimit;
+      const limitValue = Number(limit);
+      if (Number.isFinite(limitValue) && limitValue > 0) {
+        const current = direction === 'up' ? Number(task.counterUp) || 0 : Number(task.counterDown) || 0;
+        if (current + times > limitValue) {
+          throw new BadRequest(i18n.t(direction === 'up' ? 'habitLimitReachedUp' : 'habitLimitReachedDown', req.language));
+        }
+      }
+    }
     delta += _changeTaskValue(user, task, direction, times, cron);
 
     // Add habit value to habit-history (if different)
